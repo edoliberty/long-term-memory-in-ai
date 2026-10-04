@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title dir="ltr">Long Term Memory in AI: Vector Search and Databases — COS 597A (Fall 2023)</title>
+    <meta name="description" content="COS 597A: Long Term Memory in AI — Vector Search and Databases (Princeton University, Fall 2023), instructed by Edo Liberty and Matthijs Douze.">
+    <meta name="keywords" content="COS 597A, Long Term Memory in AI, Vector Search, Vector Databases, Princeton University, Edo Liberty, Matthijs Douze, Nataly Brukhim, Harsha Vardhan Simhadri, Pinecone, FAISS, DiskANN, embeddings, ANNS, LSH, HNSW, product quantization">
+    <meta name="author" content="Edo Liberty, Matthijs Douze">
+    <meta name="robots" content="index, follow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="COS 597A — Princeton University">
+    <meta property="og:title" content="Long Term Memory in AI — Vector Search and Databases (COS 597A, Fall '23)">
+    <meta property="og:description" content="Graduate seminar at Princeton University covering the theoretical foundations and practical implementation of vector search applications, algorithms, and systems. Instructed by Edo Liberty and Matthijs Douze.">
+    <meta property="og:locale" content="en_US">
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Long Term Memory in AI — Vector Search and Databases (COS 597A, Fall '23)">
+    <meta name="twitter:description" content="Graduate seminar at Princeton University covering the theoretical foundations and practical implementation of vector search applications, algorithms, and systems.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+      integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+    <link href="style.css" rel="stylesheet" type="text/css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      "name": "Long Term Memory in AI — Vector Search and Databases",
+      "courseCode": "COS 597A",
+      "description": "This course covers the theoretical foundations and practical implementation of vector search applications, algorithms, and systems at the intersection of Artificial Intelligence and Database Management Systems.",
+      "provider": {
+        "@type": "CollegeOrUniversity",
+        "name": "Princeton University",
+        "url": "https://www.princeton.edu/"
+      },
+      "instructor": [
+        {
+          "@type": "Person",
+          "name": "Edo Liberty",
+          "url": "https://edoliberty.github.io"
+        },
+        {
+          "@type": "Person",
+          "name": "Matthijs Douze",
+          "url": "https://ai.meta.com/people/matthijs-douze/"
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body id="top">
+    <!-- ########################################################## -->
+    <!-- ################ Top bar (navigation) #################### -->
+    <!-- ########################################################## -->
+    <header class="topbar" id="topbar">
+      <div class="container topbar__inner">
+        <a class="brand" href="#top" id="brand-link">COS 597A</a>
+        <nav aria-label="Site">
+          <a href="#syllabus" id="topbar-syllabus">Syllabus &amp; Notes</a>
+          <a href="#literature" id="topbar-literature">Literature</a>
+          <a href="https://github.com/edoliberty/long-term-memory-in-ai" id="topbar-github">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="row">
+        <!-- ###################### Table of contents ###################### -->
+        <nav class="col-12 col-md-3 toc" aria-label="On this page" id="toc-nav">
+          <p class="toc__label"><a href="#top">COS 597A &middot; Fall '23</a></p>
+          <ul class="toc__list">
+            <li><a href="#overview" id="toc-overview">Overview</a></li>
+            <li><a href="#description" id="toc-description">Class Description</a></li>
+            <li><a href="#syllabus" id="toc-syllabus">Syllabus &amp; Notes</a></li>
+            <li><a href="#schedule" id="toc-schedule">Schedule</a></li>
+            <li><a href="#project" id="toc-project">Project &amp; Grading</a></li>
+            <li><a href="#literature" id="toc-literature">Selected Literature</a></li>
+            <li><a href="#contribute" id="toc-contribute">Contribute &amp; Related</a></li>
+          </ul>
+        </nav>
+
+        <main class="col-12 col-md-9">
+          <h1 class="sr-only">Long Term Memory in AI — Vector Search and Databases (COS 597A, Fall 2023)</h1>
+
+          <!-- ########################################################## -->
+          <!-- ################ Overview ################################ -->
+          <!-- ########################################################## -->
+          <div class="row first-section" id="overview">
+            <div class="col-12">
+              <div class="course-title" dir="ltr">Long Term Memory in AI &mdash; Vector Search and Databases</div>
+              <div class="course-subtitle">COS 597A &middot; Fall 2023 &middot; Princeton University</div>
+              <ul class="meta-list">
+                <li>
+                  <span class="meta-label">Instructors</span>
+                  <span class="meta-value">
+                    <a href="https://edoliberty.github.io">Edo Liberty</a>, Founder and CEO of <a href="https://www.pinecone.io">Pinecone</a> (<a href="https://scholar.google.com/citations?user=QHS_pZAAAAAJ&amp;hl=en">Publications</a>)<br>
+                    <a href="https://ai.meta.com/people/matthijs-douze/">Matthijs Douze</a>, Research Scientist at Meta; Architect and main developer of <a href="https://github.com/facebookresearch/faiss">FAISS</a> (<a href="https://scholar.google.com/citations?user=0eFZtREAAAAJ&amp;hl=en">Publications</a>)
+                  </span>
+                </li>
+                <li>
+                  <span class="meta-label">Teaching Assistant</span>
+                  <span class="meta-value">
+                    <a href="https://www.cs.princeton.edu/~nbrukhim/">Nataly Brukhim</a> (<a href="mailto:nbrukhim@princeton.edu">nbrukhim@princeton.edu</a>), PhD student working with Prof. Elad Hazan and researcher at Google AI Princeton (<a href="https://scholar.google.com/citations?user=jZwEDZoAAAAJ&amp;hl=en">Publications</a>)
+                  </span>
+                </li>
+                <li>
+                  <span class="meta-label">Guest Lecturer</span>
+                  <span class="meta-value">
+                    <a href="https://harsha-simhadri.org/">Harsha Vardhan Simhadri</a>, Senior Principal Researcher at Microsoft Research; Creator of <a href="https://github.com/Microsoft/DiskANN">DiskANN</a> (<a href="https://scholar.google.com/citations?user=bW65tuAAAAAJ&amp;hl=en">Publications</a>)
+                  </span>
+                </li>
+                <li>
+                  <span class="meta-label">Time</span>
+                  <span class="meta-value">Fridays, 9:00 AM&ndash;12:00 Noon (Fall 2023)</span>
+                </li>
+                <li>
+                  <span class="meta-label">Class Notes</span>
+                  <span class="meta-value">
+                    <a href="class_notes/Class_01_introduction.pdf">Class 1: Intro</a> &bull;
+                    <a href="class_notes/Class_02_text_embeddings.pdf">Class 2: Text Embeddings</a> &bull;
+                    <a href="class_notes/Class_03_image_embeddings.pdf">Class 3: Image Embeddings</a> &bull;
+                    <a href="class_notes/Class_04_low_dimensional_vector_search.pdf">Class 4: Low-Dim Search</a> &bull;
+                    <a href="class_notes/Class_05_dimensionality_reduction.pdf">Class 5: Dim Reduction</a> &bull;
+                    <a href="class_notes/Class_06_aproximate_nearest_neighbor_search.pdf">Class 6: ANNS &amp; LSH</a> &bull;
+                    <a href="class_notes/Class_07_clustering.pdf">Class 7: Clustering</a> &bull;
+                    <a href="class_notes/Class_08_quantization.pdf">Class 8: Quantization</a> (<a href="class_notes/Class_08_runbook_for_students.ipynb">Notebook</a>) &bull;
+                    <a href="class_notes/Class_09_graph_indexes.pdf">Class 9: Graph Indexes</a>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Class Description ####################### -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="description">
+            <div class="col-12">
+              <h2 dir="ltr">Class Description</h2>
+              <p>
+                Long Term Memory is a foundational capability in the modern AI Stack. At their core, these systems use vector search. Vector search is also a basic tool for systems that manipulate large collections of media like search engines, knowledge bases, content moderation tools, recommendation systems, etc.
+              </p>
+              <p>
+                As such, the discipline lies at the intersection of Artificial Intelligence and Database Management Systems. This course covers the theoretical foundations and practical implementation of vector search applications, algorithms, and systems &mdash; ranging from text and image embeddings to dimensionality reduction, locality-sensitive hashing, clustering, vector quantization, and graph-based approximate nearest neighbor indexes. The course is evaluated with a final project and in-class presentation.
+              </p>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Syllabus & Class Notes ################## -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="syllabus">
+            <div class="col-12">
+              <h2 dir="ltr">Syllabus &amp; Class Notes</h2>
+              <ul>
+                <li>
+                  <p>
+                    <strong>Class 1 (9/8) &mdash; <a href="class_notes/Class_01_introduction.pdf">Introduction to Vector Search (PDF)</a></strong>
+                    <span>[Matthijs + Edo + Nataly]</span>
+                  </p>
+                  <ul>
+                    <li>Intro to the course: Topic, Schedule, Project, Grading, &hellip;</li>
+                    <li>Embeddings as an information bottleneck: instead of learning end-to-end, use embeddings as an intermediate representation.</li>
+                    <li>Advantages: scalability, instant updates, and explainability.</li>
+                    <li>Typical volumes of data and scalability: embeddings are the only way to manage and access large databases.</li>
+                    <li>The embedding contract: the embedding extractor and embedding indexer agree on the meaning of the distance. Separation of concerns.</li>
+                    <li>The vector space model in information retrieval.</li>
+                    <li>Vector embeddings in machine learning.</li>
+                    <li>Definitions: vector, vector search, ranking, retrieval, recall.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 2 (9/15) &mdash; <a href="class_notes/Class_02_text_embeddings.pdf">Text Embeddings (PDF)</a></strong>
+                    <span>[Matthijs]</span>
+                  </p>
+                  <ul>
+                    <li>2-layer word embeddings: Word2vec and fastText, obtained via a factorization of a co-occurrence matrix. Embedding arithmetic: <em>king + woman &minus; man = queen</em> (already based on similarity search).</li>
+                    <li>Sentence embeddings: how to train, masked language models, properties of sentence embeddings.</li>
+                    <li>Large Language Models: reasoning as an emerging property of an LM; what happens when the training set equals the whole web.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 3 (9/22) &mdash; <a href="class_notes/Class_03_image_embeddings.pdf">Image Embeddings (PDF)</a></strong>
+                    <span>[Matthijs]</span>
+                  </p>
+                  <ul>
+                    <li>Pixel structures of images and early works on direct pixel indexing.</li>
+                    <li>Traditional computer vision models: global descriptors (GIST), local descriptors (SIFT and friends), direct indexing of local descriptors for image matching, local descriptor pooling (Fisher, VLAD).</li>
+                    <li>Convolutional Neural Networks: off-the-shelf models and models trained specifically via contrastive learning and self-supervised learning.</li>
+                    <li>Modern computer vision models.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 4 (9/29) &mdash; <a href="class_notes/Class_04_low_dimensional_vector_search.pdf">Low Dimensional Vector Search (PDF)</a></strong>
+                    <span>[Edo]</span>
+                  </p>
+                  <ul>
+                    <li>Vector search problem definition.</li>
+                    <li><em>k</em>-d trees and space-partitioning data structures.</li>
+                    <li>Worst-case proof for <em>k</em>-d trees.</li>
+                    <li>Probabilistic inequalities: recap of Markov, Chernoff, and Hoeffding inequalities.</li>
+                    <li>Concentration of measure phenomena and orthogonality of random vectors in high dimensions.</li>
+                    <li>Curse of dimensionality and the failure of space partitioning.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 5 (10/6) &mdash; <a href="class_notes/Class_05_dimensionality_reduction.pdf">Dimensionality Reduction (PDF)</a></strong>
+                    <span>[Edo]</span>
+                  </p>
+                  <ul>
+                    <li>Singular Value Decomposition (SVD) and applications of the SVD.</li>
+                    <li>Rank-<em>k</em> approximation in the spectral norm and Frobenius norm.</li>
+                    <li>Linear regression in the least-squares loss.</li>
+                    <li>Principal Component Analysis (PCA): optimal squared-loss dimension reduction and closest orthogonal matrix.</li>
+                    <li>Computing the SVD: the power method.</li>
+                    <li>Random projections: matrices with normally distributed independent entries and Fast Random Projections (FJLT).</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 6 (10/27) &mdash; <a href="class_notes/Class_06_aproximate_nearest_neighbor_search.pdf">Approximate Nearest Neighbor Search (PDF)</a></strong>
+                    <span>[Edo]</span>
+                  </p>
+                  <ul>
+                    <li>Definition of Approximate Nearest Neighbor Search (ANNS).</li>
+                    <li>Evaluation criteria: speed, accuracy, memory usage, updateability, and index construction time.</li>
+                    <li>Definition of Locality Sensitive Hashing (LSH) and examples.</li>
+                    <li>The LSH algorithm, analysis, proof of correctness, and asymptotics.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 7 (11/3) &mdash; <a href="class_notes/Class_07_clustering.pdf">Clustering (PDF)</a></strong>
+                    <span>[Edo]</span>
+                  </p>
+                  <ul>
+                    <li><em>k</em>-means clustering: mean squared error criterion.</li>
+                    <li>Lloyd&rsquo;s algorithm.</li>
+                    <li><em>k</em>-means and PCA.</li>
+                    <li>&epsilon;-net argument for fixed dimensions.</li>
+                    <li>Sampling-based seeding for <em>k</em>-means and <em>k</em>-means++.</li>
+                    <li>The Inverted File Model (IVF).</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 8 (11/10) &mdash; <a href="class_notes/Class_08_quantization.pdf">Quantization for Lossy Vector Compression (PDF)</a></strong>
+                    <span>[Matthijs &middot; Remote via Zoom]</span>
+                  </p>
+                  <ul>
+                    <li><strong>Companion Python Notebook:</strong> <a href="class_notes/Class_08_runbook_for_students.ipynb"><code>Class_08_runbook_for_students.ipynb</code></a>.</li>
+                    <li>Vector quantization as a topline (directly optimizing the objective).</li>
+                    <li>Binary quantization and Hamming distance comparison.</li>
+                    <li>Product quantization (PQ), chunked vector quantization, and optimized product quantization (OPQ).</li>
+                    <li>Additive quantization: extension of product quantization and difficulty in training approximations (Residual Quantization, CQ, TQ, LSQ, etc.).</li>
+                    <li>Cost of coarse quantization vs. inverted list scanning.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 9 (11/17) &mdash; <a href="class_notes/Class_09_graph_indexes.pdf">Graph-Based Indexes (PDF)</a></strong>
+                    <span>[Guest Lecturer: <a href="https://harsha-simhadri.org/">Harsha Vardhan Simhadri</a>]</span>
+                  </p>
+                  <ul>
+                    <li>Early works: hierarchical <em>k</em>-means.</li>
+                    <li>Neighborhood graphs: how to construct them and Nearest Neighbor Descent (NN-Descent).</li>
+                    <li>Greedy search in neighborhood graphs: why local greedy routing is insufficient and the need for long-range jumps.</li>
+                    <li>HNSW: a practical hierarchical graph-based index.</li>
+                    <li>NSG and DiskANN: evolving a <em>k</em>-NN graph for fast, scalable search.</li>
+                  </ul>
+                </li>
+                <li>
+                  <p>
+                    <strong>Class 10 (12/1) &mdash; Student Project and Paper Presentations</strong>
+                    <span>[Edo + Nataly]</span>
+                  </p>
+                  <ul>
+                    <li>In-class final project presentations and discussions (5 minutes per student).</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Schedule ################################ -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="schedule">
+            <div class="col-12">
+              <h2 dir="ltr">Class Calendar</h2>
+              <p>Below is the schedule of lectures, notes, and project milestones for Fall 2023.</p>
+              <div class="table-responsive">
+                <table class="schedule-table">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th>Date</th>
+                      <th>Topic</th>
+                      <th>Instructor(s)</th>
+                      <th>Materials &amp; Milestones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td>9/8</td>
+                      <td>Introduction to Vector Search</td>
+                      <td>Matthijs, Edo, Nataly</td>
+                      <td><a href="class_notes/Class_01_introduction.pdf">Class 1 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td>9/15</td>
+                      <td>Text Embeddings</td>
+                      <td>Matthijs</td>
+                      <td><a href="class_notes/Class_02_text_embeddings.pdf">Class 2 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>3</td>
+                      <td>9/22</td>
+                      <td>Image Embeddings</td>
+                      <td>Matthijs</td>
+                      <td><a href="class_notes/Class_03_image_embeddings.pdf">Class 3 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td>9/29</td>
+                      <td>Low Dimensional Vector Search</td>
+                      <td>Edo</td>
+                      <td><a href="class_notes/Class_04_low_dimensional_vector_search.pdf">Class 4 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>5</td>
+                      <td>10/6</td>
+                      <td>Dimensionality Reduction</td>
+                      <td>Edo</td>
+                      <td><a href="class_notes/Class_05_dimensionality_reduction.pdf">Class 5 Notes (PDF)</a></td>
+                    </tr>
+                    <tr class="no-class">
+                      <td>&mdash;</td>
+                      <td>10/13</td>
+                      <td>No Class: Midterm Examination Week</td>
+                      <td>&mdash;</td>
+                      <td></td>
+                    </tr>
+                    <tr class="no-class">
+                      <td>&mdash;</td>
+                      <td>10/20</td>
+                      <td>No Class: Fall Recess</td>
+                      <td>&mdash;</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td>6</td>
+                      <td>10/27</td>
+                      <td>Approximate Nearest Neighbor Search</td>
+                      <td>Edo</td>
+                      <td><a href="class_notes/Class_06_aproximate_nearest_neighbor_search.pdf">Class 6 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>7</td>
+                      <td>11/3</td>
+                      <td>Clustering</td>
+                      <td>Edo</td>
+                      <td><a href="class_notes/Class_07_clustering.pdf">Class 7 Notes (PDF)</a></td>
+                    </tr>
+                    <tr>
+                      <td>8</td>
+                      <td>11/10</td>
+                      <td>Quantization for Lossy Vector Compression (Zoom)</td>
+                      <td>Matthijs</td>
+                      <td>
+                        <a href="class_notes/Class_08_quantization.pdf">Class 8 Notes (PDF)</a> &bull;
+                        <a href="class_notes/Class_08_runbook_for_students.ipynb">Notebook</a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>9</td>
+                      <td>11/17</td>
+                      <td>Graph-Based Indexes</td>
+                      <td>Harsha Vardhan Simhadri</td>
+                      <td><a href="class_notes/Class_09_graph_indexes.pdf">Class 9 Notes (PDF)</a></td>
+                    </tr>
+                    <tr class="no-class">
+                      <td>&mdash;</td>
+                      <td>11/24</td>
+                      <td>No Class: Thanksgiving Recess</td>
+                      <td>&mdash;</td>
+                      <td><span class="due-badge">Project proposal due</span></td>
+                    </tr>
+                    <tr>
+                      <td>10</td>
+                      <td>12/1</td>
+                      <td>Student Project and Paper Presentations</td>
+                      <td>Edo, Nataly</td>
+                      <td><span class="due-badge">Final project submission &amp; presentation</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Project & Grading ####################### -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="project">
+            <div class="col-12">
+              <h2 dir="ltr">Project &amp; Grading</h2>
+              <p>Class work centers on a final project graded on two equal components:</p>
+              <ul>
+                <li>
+                  <p><strong>Project Submission (50%):</strong> Written report and/or code artifact depending on the chosen project flavor.</p>
+                </li>
+                <li>
+                  <p><strong>In-Class Presentation (50%):</strong> 5 minutes <em>per student</em> presented during Class 10 (10 minutes for teams of two; 15 minutes for teams of three).</p>
+                </li>
+              </ul>
+
+              <h3>Project Flavors</h3>
+              <ul>
+                <li>
+                  <p>
+                    <strong>Theory / Research:</strong> Propose a new algorithm for a problem explored in class (or modify an existing one), explain what it achieves, and provide experimental evidence or a proof for its behavior. Expected submission: a formal write-up.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <strong>Data Science / AI:</strong> Create an interesting use case for vector search using <a href="https://www.pinecone.io">Pinecone</a>, explain what data you used, what value your application brings, and what insights you gained. Expected submission: code (e.g., Jupyter Notebooks) and a write-up of your results and insights.
+                  </p>
+                </li>
+                <li>
+                  <p>
+                    <strong>Engineering / HPC:</strong> Adapt or add to <a href="https://github.com/facebookresearch/faiss">FAISS</a>, explain your improvements, and show experimental results. Expected submission: a branch of FAISS for review along with a short write-up of your suggested improvement and experiments.
+                  </p>
+                </li>
+              </ul>
+
+              <h3>Logistics &amp; Timeline</h3>
+              <ul>
+                <li>
+                  <p><strong>Project Instructor:</strong> Nataly Brukhim (<a href="mailto:nbrukhim@princeton.edu">nbrukhim@princeton.edu</a>).</p>
+                </li>
+                <li>
+                  <p><strong>Team Size:</strong> Projects can be worked on individually, in teams of two, or at most three students.</p>
+                </li>
+                <li>
+                  <p><strong>Expected Effort:</strong> Expect to spend a few hours over the semester on the one-page project proposal (aim to get it approved well ahead of the <strong>11/24</strong> deadline) and 3&ndash;5 <em>full days</em> on the project itself (on par with preparing for a final exam) ahead of the <strong>12/1</strong> submission and presentation.</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Selected Literature ##################### -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="literature">
+            <div class="col-12">
+              <h2 dir="ltr">Selected Literature</h2>
+              <p>Foundational and contemporary papers in dimensionality reduction, sketching, clustering, quantization, and approximate nearest neighbor search:</p>
+              <ul>
+                <li><p><a href="https://www.vldb.org/pvldb/vol14/p1964-wang.pdf">A Comprehensive Survey and Experimental Comparison of Graph-Based Approximate Nearest Neighbor Search</a> &mdash; Mengzhao Wang, Xiaoliang Xu, Qiang Yue, and Yuxiang Wang (2021)</p></li>
+                <li><p><a href="https://doi.org/10.1007/11830924_26">A Fast Random Sampling Algorithm for Sparsifying Matrices</a> &mdash; Sanjeev Arora, Elad Hazan, and Satyen Kale (2006)</p></li>
+                <li><p><a href="https://doi.org/10.1137/080736417">A Randomized Algorithm for Principal Component Analysis</a> &mdash; Vladimir Rokhlin, Arthur Szlam, and Mark Tygert (2009)</p></li>
+                <li><p>A Search Structure Based on <em>k</em>-d Trees for Efficient Ray Tracing &mdash; K. R. Subramanian and D. S. Fussell (1990)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1605.05610">A Short Proof for Gap Independence of Simultaneous Iteration</a> &mdash; Edo Liberty (2016)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1908.10396">Accelerating Large-Scale Inference with Anisotropic Vector Quantization</a> &mdash; Ruiqi Guo, Philip Sun, Erik Lindgren, Quan Geng, David Simcha, Felix Chern, and Sanjiv Kumar (2020)</p></li>
+                <li><p><a href="https://papers.nips.cc/book/advances-in-neural-information-processing-systems-28-2015">Advances in Neural Information Processing Systems 28 (NeurIPS 2015)</a> &mdash; C. Cortes, N. D. Lawrence, D. D. Lee, M. Sugiyama, and R. Garnett, Eds. (2015)</p></li>
+                <li><p><a href="https://epubs.siam.org/doi/abs/10.1137/1.9781611974317.7">An Algorithm for Online K-Means Clustering</a> &mdash; Edo Liberty, Ram Sriharsha, and Maxim Sviridenko (2016)</p></li>
+                <li><p><a href="https://doi.org/10.1137/1.9781611973082.17">An Almost Optimal Unrestricted Fast Johnson-Lindenstrauss Transform</a> &mdash; Nir Ailon and Edo Liberty (2011)</p></li>
+                <li><p><a href="https://cseweb.ucsd.edu/~dasgupta/papers/jl.pdf">An Elementary Proof of the Johnson-Lindenstrauss Lemma</a> &mdash; Sanjoy Dasgupta and Anupam Gupta (1999)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1132516.1132597">Approximate Nearest Neighbors and the Fast Johnson-Lindenstrauss Transform</a> &mdash; Nir Ailon and Bernard Chazelle (2006)</p></li>
+                <li><p><a href="https://doi.org/10.1109/TKDE.2019.2909204">Approximate Nearest Neighbor Search on High Dimensional Data &mdash; Experiments, Analyses, and Improvement</a> &mdash; Wen Li, Ying Zhang, Yifang Sun, Wei Wang, Mingjie Li, Wenjie Zhang, and Xuemin Lin (2020)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1702.08734">Billion-Scale Similarity Search with GPUs</a> &mdash; Jeff Johnson, Matthijs Douze, and Herv&eacute; J&eacute;gou (2017)</p></li>
+                <li><p><a href="https://doi.org/10.1109/TKDE.2003.1198387">Clustering Data Streams: Theory and Practice</a> &mdash; Sudipto Guha, Adam Meyerson, Nina Mishra, Rajeev Motwani, and Liadan O&rsquo;Callaghan (2003)</p></li>
+                <li><p><a href="https://proceedings.neurips.cc/paper_files/paper/2019/file/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Paper.pdf">DiskANN: Fast Accurate Billion-Point Nearest Neighbor Search on a Single Node</a> &mdash; Suhas Jayaram Subramanya, Fnu Devvrit, Harsha Vardhan Simhadri, Ravishankar Krishnaswamy, and Rohan Kadekodi (2019)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1603.09320">Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs</a> &mdash; Yu. A. Malkov and D. A. Yashunin (2018)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1963405.1963487">Efficient K-Nearest Neighbor Graph Construction for Generic Similarity Measures</a> &mdash; Wei Dong, Moses Charikar, and Kai Li (2011)</p></li>
+                <li><p><a href="https://arxiv.org/abs/2202.01780">Even Simpler Deterministic Matrix Sketching</a> &mdash; Edo Liberty (2022)</p></li>
+                <li><p>Extensions of Lipschitz Mappings into a Hilbert Space &mdash; William B. Johnson and Joram Lindenstrauss (1984)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1707.00143">Fast Approximate Nearest Neighbor Search with the Navigating Spreading-out Graph</a> &mdash; Cong Fu, Chao Xiang, Changxu Wang, and Deng Cai (2018)</p></li>
+                <li><p><a href="https://doi.org/10.1137/090771806">Finding Structure with Randomness: Probabilistic Algorithms for Constructing Approximate Matrix Decompositions</a> &mdash; N. Halko, P. G. Martinsson, and J. A. Tropp (2011)</p></li>
+                <li><p><a href="https://doi.org/10.4007/annals.2008.168.575">Invertibility of Random Matrices: Norm of the Inverse</a> &mdash; Mark Rudelson (2008)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1015330.1015408">K-Means Clustering via Principal Component Analysis</a> &mdash; Chris H. Q. Ding and Xiaofeng He (2004)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1283383.1283494">k-means++: The Advantages of Careful Seeding</a> &mdash; David Arthur and Sergei Vassilvitskii (2007)</p></li>
+                <li><p><a href="https://doi.org/10.1109/TIT.1982.1056489">Least Squares Quantization in PCM</a> &mdash; Stuart P. Lloyd (1982)</p></li>
+                <li><p><a href="https://doi.org/10.1007/978-3-030-01270-0_30">LSQ++: Lower Running Time and Higher Recall in Multi-Codebook Quantization</a> &mdash; Julieta Martinez, Shobhit Zakhmi, Holger H. Hoos, and James J. Little (2018)</p></li>
+                <li><p><a href="https://doi.org/10.1145/361002.361007">Multidimensional Binary Search Trees Used for Associative Searching</a> &mdash; Jon Louis Bentley (1975)</p></li>
+                <li><p><a href="https://proceedings.neurips.cc/paper_files/paper/2013/file/6e0721b2c6977135b916ef286bcb49ec-Paper.pdf">Near-Optimal Entrywise Sampling for Data Matrices</a> &mdash; Dimitris Achlioptas, Zohar S. Karnin, and Edo Liberty (2013)</p></li>
+                <li><p>Pass Efficient Algorithms for Approximating Large Matrices &mdash; Petros Drineas and Ravi Kannan (2003)</p></li>
+                <li><p><a href="https://doi.org/10.1109/TPAMI.2010.57">Product Quantization for Nearest Neighbor Search</a> &mdash; Herv&eacute; J&eacute;gou, Matthijs Douze, and Cordelia Schmid (2011)</p></li>
+                <li><p><a href="https://hal.inria.fr/hal-01121419">QuickCSG: Arbitrary and Faster Boolean Combinations of <em>n</em> Solids</a> &mdash; Matthijs Douze, Jean-S&eacute;bastien Franco, and Bruno Raffin (2015)</p></li>
+                <li><p><a href="https://doi.org/10.1109/tpami.2019.2952606">Quicker ADC: Unlocking the Hidden Potential of Product Quantization with SIMD</a> &mdash; Fabien Andr&eacute;, Anne-Marie Kermarrec, and Nicolas Le Scouarnec (2021)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1374376.1374452">Random Projection Trees and Low Dimensional Manifolds</a> &mdash; Sanjoy Dasgupta and Yoav Freund (2008)</p></li>
+                <li><p><a href="https://doi.org/10.1007/s00453-014-9891-7">Randomized Algorithms for Low-Rank Matrix Factorizations: Sharp Performance Bounds</a> &mdash; Rafi Witten and Emmanuel Cand&egrave;s (2015)</p></li>
+                <li><p><a href="https://papers.nips.cc/paper/5735-randomized-block-krylov-methods-for-stronger-and-faster-approximate-singular-value-decomposition">Randomized Block Krylov Methods for Stronger and Faster Approximate Singular Value Decomposition</a> &mdash; Cameron Musco and Christopher Musco (2015)</p></li>
+                <li><p><a href="https://api.semanticscholar.org/CorpusID:7340738">Revisiting Additive Quantization</a> &mdash; Julieta Martinez, Joris Clement, Holger H. Hoos, and James J. Little (2016)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1255443.1255449">Sampling from Large Matrices: An Approach Through Geometric Functional Analysis</a> &mdash; Mark Rudelson and Roman Vershynin (2007)</p></li>
+                <li><p><a href="https://doi.org/10.1145/509907.509965">Similarity Estimation Techniques from Rounding Algorithms</a> &mdash; Moses Charikar (2002)</p></li>
+                <li><p>Similarity Search in High Dimensions via Hashing &mdash; Aristides Gionis, Piotr Indyk, and Rajeev Motwani (1999)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1206.0594">Simple and Deterministic Matrix Sketching</a> &mdash; Edo Liberty (2012)</p></li>
+                <li><p><a href="https://doi.org/10.1145/1064092.1064114">Smaller Coresets for <em>k</em>-Median and <em>k</em>-Means Clustering</a> &mdash; Sariel Har-Peled and Akash Kushal (2005)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1012.1577">Sparser Johnson-Lindenstrauss Transforms</a> &mdash; Daniel M. Kane and Jelani Nelson (2012)</p></li>
+                <li><p><a href="https://arxiv.org/abs/1211.0995">Sparsity Lower Bounds for Dimensionality Reducing Maps</a> &mdash; Jelani Nelson and Huy L. Nguyen (2012)</p></li>
+                <li><p>Spectral Relaxation for K-Means Clustering &mdash; Hongyuan Zha, Xiaofeng He, Chris H. Q. Ding, Ming Gu, and Horst D. Simon (2001)</p></li>
+                <li><p><a href="https://papers.nips.cc/paper/2009/hash/00ac8ed3b4327bdd4ebbebcb2ba10a00-Abstract.html">Streaming <em>k</em>-Means Approximation</a> &mdash; Nir Ailon, Ragesh Jaiswal, and Claire Monteleoni (2009)</p></li>
+                <li><p><a href="https://doi.org/10.1109/18.985947">Strong Converse for Identification via Quantum Channels</a> &mdash; Rudolf Ahlswede and Andreas Winter (2002)</p></li>
+                <li><p><a href="https://doi.org/10.1007/s00778-024-00864-x">Survey of Vector Database Management Systems</a> &mdash; James Jie Pan, Jianguo Wang, and Guoliang Li (2024)</p></li>
+                <li><p><a href="https://arxiv.org/abs/2202.06991">Transformer Memory as a Differentiable Search Index</a> &mdash; Yi Tay, Vinh Q. Tran, Mostafa Dehghani, Jianmo Ni, Dara Bahri, Harsh Mehta, Zhen Qin, Kai Hui, Zhe Zhao, Jai Gupta, Tal Schuster, William W. Cohen, and Donald Metzler (2022)</p></li>
+                <li><p><a href="https://doi.org/10.1109/ICCV.2019.00313">Unsupervised Neural Quantization for Compressed-Domain Similarity Search</a> &mdash; S. Morozov and A. Babenko (2019)</p></li>
+                <li><p><a href="https://doi.org/10.1007/BF00263763">Worst-Case Analysis for Region and Partial Region Searches in Multidimensional Binary Search Trees and Balanced Quad Trees</a> &mdash; D. T. Lee and C. K. Wong (1977)</p></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ########################################################## -->
+          <!-- ################ Contribute & Related #################### -->
+          <!-- ########################################################## -->
+          <div class="row my-5" id="contribute">
+            <div class="col-12">
+              <h2 dir="ltr">Contribute &amp; Open Course Materials</h2>
+              <p>
+                All class materials are intended to be used freely by academics anywhere, students and professors alike. Please contribute in the form of pull requests or by opening issues on <a href="https://github.com/edoliberty/long-term-memory-in-ai">GitHub</a>.
+              </p>
+              <p>
+                On Unix-like systems (e.g., macOS or Linux) with <code>bibtex</code> and <code>pdflatex</code> available, you can build the LaTeX lecture notes directly from source:
+              </p>
+              <pre><code>git clone https://github.com/edoliberty/long-term-memory-in-ai.git
+cd long-term-memory-in-ai
+./build.sh</code></pre>
+
+              <h3>Related Classes</h3>
+              <ul>
+                <li>
+                  <p><a href="https://www.cs.columbia.edu/~andoni/algoF26/index.html">COMS E6998: Algorithms in Large Language Models, Fall '26</a> (Columbia; A. Andoni, E. Liberty)</p>
+                </li>
+                <li>
+                  <p><a href="https://princeton-cos597r.github.io/">COS 597R: Deep Dive into Large Language Models, Fall '24</a> (Princeton; D. Chen, S. Arora)</p>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="nav.js"></script>
+  </body>
+</html>
