@@ -1,10 +1,11 @@
+#!/usr/bin/env bash
 pushd class_notes
-rm *.aux *.bbl *.blg *.dvi *.log
+rm -f *.aux *.bbl *.blg *.dvi *.log
 for FILE in *.tex; do 
-	pdflatex $FILE; 
+	pdflatex "$FILE"; 
 	bibtex "${FILE%.*}" ;
-	pdflatex $FILE; 
-	pdflatex $FILE; 
+	pdflatex "$FILE"; 
+	pdflatex "$FILE"; 
 done
-rm *.aux *.bbl *.blg *.dvi *.log
+rm -f *.aux *.bbl *.blg *.dvi *.log
 popd

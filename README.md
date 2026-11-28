@@ -21,15 +21,15 @@ Long Term Memory is a foundational capability in the modern AI Stack. At their c
 All class materials are intended to be used freely by academics anywhere, students and professors alike. Please contribute in the form of pull requests or by opening issues.
 
 ```
-https://github.com/edoliberty/vector-search-class-notes
+https://github.com/edoliberty/long-term-memory-in-ai
 ```
 
 On unix-like systems (e.g. macos) with bibtex and pdflatex available you should be able to run this:
 
 ```
-git clone git@github.com:edoliberty/vector-search-class-notes.git
-cd vector-search-class-notes
-./build
+git clone https://github.com/edoliberty/long-term-memory-in-ai.git
+cd long-term-memory-in-ai
+./build.sh
 ```
 
 ## Syllabus
